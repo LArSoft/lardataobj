@@ -249,7 +249,7 @@ fwdir   product_dir    compatibility
 ####################################
 product		version		qual	flags		<table_format=2>
 larcoreobj	v11_00_00	-
-nusimdata	v1_30_00	-
+nusimdata	v1_30_01	-
 cetmodules	v3_27_04	-	only_for_build
 end_product_list
 ####################################
