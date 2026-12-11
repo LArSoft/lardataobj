@@ -161,6 +161,8 @@ namespace sim {
     /// Type for TDC tick used in the interface
     /// (different type than raw::TDCtick_t! and from internal representation!
     ///  but same meaning!)
+    /// Ticks beyond the range of `StoredTDC_t` cannot be stored: they are rejected by
+    /// `AddIonizationElectrons()`, and queries treat them as later than any stored tick.
     typedef unsigned int TDC_t;
 
     /// Type of track ID (the value comes from Geant4)
@@ -350,10 +352,11 @@ namespace sim {
     struct CompareByTDC;
 
     /// Return the iterator to the first TDCIDE not earlier than tdc
-    TDCIDEs_t::iterator findClosestTDCIDE(StoredTDC_t tdc);
+    /// (end iterator if tdc is beyond the range of `StoredTDC_t`)
+    TDCIDEs_t::iterator findClosestTDCIDE(TDC_t tdc);
 
     /// Return the (constant) iterator to the first TDCIDE not earlier than tdc
-    TDCIDEs_t::const_iterator findClosestTDCIDE(StoredTDC_t tdc) const;
+    TDCIDEs_t::const_iterator findClosestTDCIDE(TDC_t tdc) const;
     /// @}
   };
 

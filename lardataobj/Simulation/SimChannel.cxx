@@ -67,6 +67,15 @@ namespace sim {
       return;
     } // if no energy or no electrons
 
+    // a tick that does not fit in the stored type would wrap around to an unrelated tick
+    if (tdc > std::numeric_limits<StoredTDC_t>::max()) {
+      mf::LogWarning("SimChannel")
+        << "AddIonizationElectrons() TDC #" << tdc << " is beyond the largest storable TDC ("
+        << std::numeric_limits<StoredTDC_t>::max() << "); " << numberElectrons
+        << " electrons from track ID=" << trackID << " not added";
+      return;
+    }
+
     auto itr = findClosestTDCIDE(tdc);
 
     // check if this tdc value is in the vector, it is possible that
@@ -75,7 +84,7 @@ namespace sim {
     if (itr == fTDCIDEs.end() || itr->first != tdc) {
       std::vector<sim::IDE> idelist;
       idelist.emplace_back(trackID, numberElectrons, energy, xyz[0], xyz[1], xyz[2], origTrackID);
-      fTDCIDEs.emplace(itr, tdc, std::move(idelist));
+      fTDCIDEs.emplace(itr, static_cast<StoredTDC_t>(tdc), std::move(idelist));
     }
     else { // we have that TDC already; itr points to it
 
@@ -295,14 +304,18 @@ namespace sim {
 
   }; // struct CompareByTDC
 
-  SimChannel::TDCIDEs_t::iterator SimChannel::findClosestTDCIDE(StoredTDC_t tdc)
+  SimChannel::TDCIDEs_t::iterator SimChannel::findClosestTDCIDE(TDC_t tdc)
   {
-    return std::lower_bound(fTDCIDEs.begin(), fTDCIDEs.end(), tdc, CompareByTDC());
+    if (tdc > std::numeric_limits<StoredTDC_t>::max()) return fTDCIDEs.end();
+    return std::lower_bound(
+      fTDCIDEs.begin(), fTDCIDEs.end(), static_cast<StoredTDC_t>(tdc), CompareByTDC());
   }
 
-  SimChannel::TDCIDEs_t::const_iterator SimChannel::findClosestTDCIDE(StoredTDC_t tdc) const
+  SimChannel::TDCIDEs_t::const_iterator SimChannel::findClosestTDCIDE(TDC_t tdc) const
   {
-    return std::lower_bound(fTDCIDEs.begin(), fTDCIDEs.end(), tdc, CompareByTDC());
+    if (tdc > std::numeric_limits<StoredTDC_t>::max()) return fTDCIDEs.end();
+    return std::lower_bound(
+      fTDCIDEs.begin(), fTDCIDEs.end(), static_cast<StoredTDC_t>(tdc), CompareByTDC());
   }
 
   //-------------------------------------------------
